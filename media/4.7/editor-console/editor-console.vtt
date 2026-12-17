@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.133
+Right-click inside the Python file.
+
+00:00:02.133 --> 00:00:04.233
+Choose Create Console for Editor.
+
+00:00:04.233 --> 00:00:08.333
+Select the Python kernel. A console opens below the file.

@@ -1,0 +1,74 @@
+name: Record JupyterLab screencasts
+on:
+  workflow_dispatch:
+    inputs:
+      jupyterlab_version:
+        description: Exact JupyterLab version to install
+        type: string
+        required: true
+        default: "4.7.0rc1"
+      clips:
+        description: Space-separated scene names, or all
+        type: string
+        required: true
+        default: open-file
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install recording tools
+        env:
+          LAB: ${{ inputs.jupyterlab_version }}
+          CLIPS: ${{ inputs.clips }}
+        run: |
+          [[ "$LAB" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$ ]] || exit 1
+          sed -E "s/^jupyterlab==.*/jupyterlab==$LAB/" requirements.lock > "$RUNNER_TEMP/requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/requirements.txt"
+          python -m pip check
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          packages=(ffmpeg fonts-dejavu-core fonts-inter fonts-liberation)
+          for scene in $(node entry.ts | jq -r '.[] | select(.desktop) | .name'); do
+            if [[ "$CLIPS" == all || " $CLIPS " == *" $scene "* ]]; then
+              packages+=(xvfb xauth xdotool xfwm4 dbus-daemon)
+              break
+            fi
+          done
+          sudo apt-get install -y "${packages[@]}"
+          echo "PDF_CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: Check and record
+        env:
+          CLIPS: ${{ inputs.clips }}
+        run: |
+          npm run check
+          if [[ "$CLIPS" == all ]]; then
+            python record.py --output .build/output --all
+          else
+            read -ra names <<< "$CLIPS"
+            python record.py --output .build/output -- "${names[@]}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screencasts-${{ inputs.jupyterlab_version }}
+          path: .build/output/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.148
+Click + in Keyboard Shortcuts.
+
+00:00:02.148 --> 00:00:06.291
+Search for Show Line Numbers.
+
+00:00:06.291 --> 00:00:12.003
+Choose the second fileeditor entry for the current file and add a key binding.
+
+00:00:12.003 --> 00:00:15.335
+Press Ctrl+Alt+L, confirm and save the shortcut.
+
+00:00:15.335 --> 00:00:19.733
+Return to the file and press Ctrl+Alt+L to hide its line numbers.

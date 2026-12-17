@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.167
+Choose File, then New Console for Notebook to share the running kernel.
+
+00:00:04.167 --> 00:00:10.567
+Choose Show All Kernel Activity only if you trust everyone using this kernel.
+
+00:00:10.567 --> 00:00:12.433
+Press Ctrl+Enter to run the last cell.
+
+00:00:12.433 --> 00:00:15.133
+The calculation and its result also appear in the console.

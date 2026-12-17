@@ -1,0 +1,10 @@
+node_modules
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.autokast/
+.draft/
+.build/
+*.log
+*.tmp
+.env

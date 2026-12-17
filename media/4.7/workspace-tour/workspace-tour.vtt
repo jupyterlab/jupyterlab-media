@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.433
+Open rain.csv in the file browser to inspect the data.
+
+00:00:03.433 --> 00:00:05.867
+Open the notebook that reads this file.
+
+00:00:05.867 --> 00:00:09.467
+Drag the notebook tab to the right edge to compare both views.
+
+00:00:09.467 --> 00:00:11.367
+Run the Python cell with Ctrl+Enter.
+
+00:00:11.367 --> 00:00:14.600
+February had the most rain, with 62 mm.

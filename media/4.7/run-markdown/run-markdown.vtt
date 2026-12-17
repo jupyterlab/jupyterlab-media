@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.633
+Click inside the Python block. Select no text.
+
+00:00:02.633 --> 00:00:03.933
+Shift+Enter runs the block.
+
+00:00:03.933 --> 00:00:06.667
+The console shows all three lines and their result.

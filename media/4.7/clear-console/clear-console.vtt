@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.067
+Right-click in the console.
+
+00:00:02.067 --> 00:00:04.867
+Choose Clear Console Cells to remove old cells.
+
+00:00:04.867 --> 00:00:10.667
+Run max(baskets) to check that the kernel still knows the list.

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.800
+Select the chart cell by its prompt on the left.
+
+00:00:02.800 --> 00:00:05.700
+Drag it below the total to load the data first.
+
+00:00:05.700 --> 00:00:09.700
+Run each cell in order with Shift + Enter to show the total and chart.
+
+00:00:09.700 --> 00:00:14.800
+Drag the chart cell above the total. The output moves with it.

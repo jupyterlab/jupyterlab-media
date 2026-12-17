@@ -1,0 +1,22 @@
+{
+  "project": "City canopy",
+  "year": 2025,
+  "districts": {
+    "Central": {
+      "trees": 196,
+      "streets": ["Garden St", "River Rd", "Maple St"]
+    },
+    "East": {
+      "trees": 96,
+      "streets": ["Mill Rd", "Hill St", "Lake Rd"]
+    },
+    "North": {
+      "trees": 201,
+      "streets": ["Cherry St", "Pine Ave", "Park Ln"]
+    },
+    "West": {
+      "trees": 144,
+      "streets": ["Canal St", "High St", "Water St"]
+    }
+  }
+}

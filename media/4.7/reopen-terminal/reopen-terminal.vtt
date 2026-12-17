@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.300
+Close the terminal tab. The shell keeps running.
+
+00:00:02.300 --> 00:00:04.733
+Open the Running panel in the left sidebar.
+
+00:00:04.733 --> 00:00:09.733
+Select Terminal 1 to return to the same shell.

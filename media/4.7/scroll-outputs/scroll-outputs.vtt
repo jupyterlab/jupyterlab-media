@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.167
+Right-click a cell with a long output.
+
+00:00:02.167 --> 00:00:04.833
+Choose Enable Scrolling for Outputs.
+
+00:00:04.833 --> 00:00:07.600
+Scroll to the last row without moving the notebook.
+
+00:00:07.600 --> 00:00:11.033
+The next cell stays in reach.

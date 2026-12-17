@@ -1,0 +1,28 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Street trees by district",
+    "fontSize": 17,
+    "offset": 14
+  },
+  "width": 330, "height": 210,
+  "data": {
+    "values": [
+      {"district": "Central", "trees": 196},
+      {"district": "East", "trees": 96},
+      {"district": "North", "trees": 201},
+      {"district": "West", "trees": 144}
+    ]
+  },
+  "mark": {
+    "type": "bar",
+    "color": "teal",
+    "cornerRadiusEnd": 5,
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {"field": "district", "title": null, "axis": {"labelAngle": 0}},
+    "y": {"field": "trees", "type": "quantitative", "title": "Trees"}
+  },
+  "config": {"axis": {"labelFontSize": 13, "titleFontSize": 13}}
+}

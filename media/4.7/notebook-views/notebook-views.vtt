@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.133
+Right-click the tab and choose New View for Notebook.
+
+00:00:05.133 --> 00:00:08.300
+Edit a number on the left. Both views change.
+
+00:00:08.300 --> 00:00:11.600
+Run the two cells to refresh both charts.

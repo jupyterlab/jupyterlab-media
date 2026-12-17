@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.867
+Right-click README.md.
+
+00:00:01.867 --> 00:00:04.667
+Choose Open With, then Markdown Preview.
+
+00:00:04.667 --> 00:00:07.600
+The preview renders the headings, table and list.

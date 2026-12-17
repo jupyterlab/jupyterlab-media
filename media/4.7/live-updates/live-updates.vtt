@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.900
+With the preview open, right-click README.md and choose Open With → Editor.
+
+00:00:04.900 --> 00:00:08.167
+Drag the editor tab to the left edge of the workspace and drop it.
+
+00:00:08.167 --> 00:00:13.567
+In the editor, add a new line and type “* Wow! Live updates!”
+
+00:00:13.567 --> 00:00:16.233
+The preview updates before you save.

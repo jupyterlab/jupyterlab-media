@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.633
+A NotebookPanel contains a toolbar and a notebook widget.
+
+00:00:03.633 --> 00:00:07.533
+Each cell widget displays a cell from the notebook model.
+
+00:00:07.533 --> 00:00:10.733
+Run the code cell. Its output list gains one entry.
+
+00:00:10.733 --> 00:00:15.267
+Insert a cell, then undo the change to the cell list.

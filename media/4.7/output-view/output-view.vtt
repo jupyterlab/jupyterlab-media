@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.200
+Right-click the cell that produces the chart.
+
+00:00:03.200 --> 00:00:04.867
+Create a new output view.
+
+00:00:04.867 --> 00:00:08.133
+Change the data and run both cells again.
+
+00:00:08.133 --> 00:00:10.567
+The linked chart updates automatically.

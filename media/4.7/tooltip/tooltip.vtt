@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.767
+Click inside plt.scatter in the plotting cell.
+
+00:00:02.767 --> 00:00:04.667
+Press Shift+Tab for inline help.
+
+00:00:04.667 --> 00:00:08.167
+Scroll to s, the parameter that controls the marker size.
+
+00:00:08.167 --> 00:00:14.000
+Press Esc, change s from 40 to 240 and press Ctrl+Enter to redraw the plot.

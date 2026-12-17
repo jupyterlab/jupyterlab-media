@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.367
+Drag the editor tab beside the rendered chart.
+
+00:00:03.367 --> 00:00:06.700
+Change the bar color from teal to coral in the source.
+
+00:00:06.700 --> 00:00:09.233
+The chart updates without saving the file.

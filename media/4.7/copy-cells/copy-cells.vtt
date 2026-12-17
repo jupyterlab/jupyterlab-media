@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.167
+Select the chart cell in the first notebook.
+
+00:00:03.167 --> 00:00:06.367
+Drag the cell by its prompt into the other notebook.
+
+00:00:06.367 --> 00:00:08.733
+Run the copy with the new data.
+
+00:00:08.733 --> 00:00:10.867
+The original cell and its chart stay in place.

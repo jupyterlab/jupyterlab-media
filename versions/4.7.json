@@ -1,0 +1,222 @@
+{
+  "version": "4.7",
+  "jupyterlab": "4.7.0rc1",
+  "clips": {
+    "arrange-tabs": {
+      "title": "Arrange tabs in the main work area",
+      "path": "media/4.7/arrange-tabs"
+    },
+    "browser-context-menu": {
+      "title": "Use Shift and right-click for the browser menu",
+      "path": "media/4.7/browser-context-menu"
+    },
+    "cells": {
+      "title": "Rearrange notebook cells",
+      "path": "media/4.7/cells"
+    },
+    "clear-console": {
+      "title": "Clear the console and keep its variables",
+      "path": "media/4.7/clear-console"
+    },
+    "collapse-code": {
+      "title": "Collapse and expand code and output",
+      "path": "media/4.7/collapse-code"
+    },
+    "console-completion": {
+      "title": "Complete code and read console help",
+      "path": "media/4.7/console-completion"
+    },
+    "console-history": {
+      "title": "Browse the console history",
+      "path": "media/4.7/console-history"
+    },
+    "console-kernel-log": {
+      "title": "Follow notebook activity from a console",
+      "path": "media/4.7/console-kernel-log"
+    },
+    "context-menus": {
+      "title": "Find commands in context menus",
+      "path": "media/4.7/context-menus"
+    },
+    "copy-cells": {
+      "title": "Copy a cell between notebooks",
+      "path": "media/4.7/copy-cells"
+    },
+    "create-console": {
+      "title": "Start a Python console",
+      "path": "media/4.7/create-console"
+    },
+    "create-notebook": {
+      "title": "Create a notebook from the Launcher",
+      "path": "media/4.7/create-notebook"
+    },
+    "current-folder": {
+      "title": "Create a file in the current folder",
+      "path": "media/4.7/current-folder"
+    },
+    "download-file": {
+      "title": "Download a file",
+      "path": "media/4.7/download-file"
+    },
+    "drag-file": {
+      "title": "Drag a file into a new tab",
+      "path": "media/4.7/drag-file"
+    },
+    "edit-csv": {
+      "title": "Add a row in the CSV source",
+      "path": "media/4.7/edit-csv"
+    },
+    "edit-json": {
+      "title": "Edit JSON as text",
+      "path": "media/4.7/edit-json"
+    },
+    "edit-svg": {
+      "title": "Edit the source of an SVG image",
+      "path": "media/4.7/edit-svg"
+    },
+    "editor-console": {
+      "title": "Connect a file editor to a console",
+      "path": "media/4.7/editor-console"
+    },
+    "editor-keybinding": {
+      "title": "Assign a shortcut to a text editor command",
+      "path": "media/4.7/editor-keybinding"
+    },
+    "keyboard-shortcuts": {
+      "title": "Find a keyboard shortcut in Settings",
+      "path": "media/4.7/keyboard-shortcuts"
+    },
+    "live-updates": {
+      "title": "Live Markdown preview",
+      "path": "media/4.7/live-updates"
+    },
+    "markdown-rendering": {
+      "title": "Preview Markdown as you write",
+      "path": "media/4.7/markdown-rendering"
+    },
+    "navigate-folders": {
+      "title": "Navigate folders with breadcrumbs",
+      "path": "media/4.7/navigate-folders"
+    },
+    "new-terminal": {
+      "title": "Start a terminal from the Launcher",
+      "path": "media/4.7/new-terminal"
+    },
+    "notebook-architecture": {
+      "title": "Notebook panels, cells and outputs",
+      "path": "media/4.7/notebook-architecture"
+    },
+    "notebook-console": {
+      "title": "Connect a console to the notebook kernel",
+      "path": "media/4.7/notebook-console"
+    },
+    "notebook-views": {
+      "title": "Open synchronized notebook views",
+      "path": "media/4.7/notebook-views"
+    },
+    "open-file": {
+      "title": "Open a file with a double-click",
+      "path": "media/4.7/open-file"
+    },
+    "open-text": {
+      "title": "Edit an existing text file",
+      "path": "media/4.7/open-text"
+    },
+    "open-vega": {
+      "title": "Render a Vega-Lite chart",
+      "path": "media/4.7/open-vega"
+    },
+    "open-vega-with": {
+      "title": "Inspect the JSON behind a Vega-Lite chart",
+      "path": "media/4.7/open-vega-with"
+    },
+    "open-with": {
+      "title": "Open Markdown in a different viewer",
+      "path": "media/4.7/open-with"
+    },
+    "output-view": {
+      "title": "Keep a live chart in a separate view",
+      "path": "media/4.7/output-view"
+    },
+    "rename-notebook": {
+      "title": "Rename a notebook",
+      "path": "media/4.7/rename-notebook"
+    },
+    "rename-text": {
+      "title": "Rename a text file",
+      "path": "media/4.7/rename-text"
+    },
+    "reopen-terminal": {
+      "title": "Return to a running terminal",
+      "path": "media/4.7/reopen-terminal"
+    },
+    "run-markdown": {
+      "title": "Run a code block in a Markdown file",
+      "path": "media/4.7/run-markdown"
+    },
+    "scroll-outputs": {
+      "title": "Scroll inside a long cell output",
+      "path": "media/4.7/scroll-outputs"
+    },
+    "send-code": {
+      "title": "Send code from an editor to a console",
+      "path": "media/4.7/send-code"
+    },
+    "shutdown-all": {
+      "title": "Shut down all terminals",
+      "path": "media/4.7/shutdown-all"
+    },
+    "shutdown-terminal": {
+      "title": "Shut down one session",
+      "path": "media/4.7/shutdown-terminal"
+    },
+    "sidebar-toggle": {
+      "title": "Collapse and move the file browser",
+      "path": "media/4.7/sidebar-toggle"
+    },
+    "simple-interface": {
+      "title": "Focus on one document in Simple Interface mode",
+      "path": "media/4.7/simple-interface"
+    },
+    "tab-completion": {
+      "title": "Complete Python names with Tab",
+      "path": "media/4.7/tab-completion"
+    },
+    "text-launcher": {
+      "title": "Create a text file from the Launcher",
+      "path": "media/4.7/text-launcher"
+    },
+    "text-menu": {
+      "title": "Create a text file from the File menu",
+      "path": "media/4.7/text-menu"
+    },
+    "tooltip": {
+      "title": "Inline help with Shift+Tab",
+      "path": "media/4.7/tooltip"
+    },
+    "upload-file": {
+      "title": "Upload a file from your computer",
+      "path": "media/4.7/upload-file"
+    },
+    "vega-multiple-views": {
+      "title": "Update a live Vega-Lite chart",
+      "path": "media/4.7/vega-multiple-views"
+    },
+    "view-csv": {
+      "title": "Choose a delimiter in the CSV viewer",
+      "path": "media/4.7/view-csv"
+    },
+    "view-json": {
+      "title": "Search a JSON tree",
+      "path": "media/4.7/view-json"
+    },
+    "view-pdf": {
+      "title": "Read a PDF in JupyterLab",
+      "path": "media/4.7/view-pdf"
+    },
+    "workspace-tour": {
+      "title": "Explore a dataset in JupyterLab",
+      "path": "media/4.7/workspace-tour"
+    }
+  }
+}

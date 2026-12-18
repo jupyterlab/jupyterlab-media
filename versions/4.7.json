@@ -70,6 +70,10 @@
       "title": "Edit JSON as text",
       "path": "media/4.7/edit-json"
     },
+    "edit-path": {
+      "title": "Edit the path to open a folder",
+      "path": "media/4.7/edit-path"
+    },
     "edit-svg": {
       "title": "Edit the source of an SVG image",
       "path": "media/4.7/edit-svg"
@@ -102,13 +106,13 @@
       "title": "Start a terminal from the Launcher",
       "path": "media/4.7/new-terminal"
     },
-    "notebook-architecture": {
-      "title": "Notebook panels, cells and outputs",
-      "path": "media/4.7/notebook-architecture"
-    },
     "notebook-console": {
       "title": "Connect a console to the notebook kernel",
       "path": "media/4.7/notebook-console"
+    },
+    "notebook-panel": {
+      "title": "Notebook panels, cells and outputs",
+      "path": "media/4.7/notebook-panel"
     },
     "notebook-views": {
       "title": "Open synchronized notebook views",

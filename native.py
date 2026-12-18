@@ -1,4 +1,5 @@
 """Include browser-owned windows in selected Autokast scenes on a disposable X11 display."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -43,11 +44,27 @@ def record_desktop(command, session, env):
         ], check=True, env=env)
 
 
+@contextmanager
+def window_manager():
+    """
+    Run xfwm4 once the browser window is open. Its compositor lets Chromium draw menu shadows.
+    If a window manager already runs when Chromium starts, Chromium draws its own frame, and
+    the shadow of that frame makes the page smaller than the display.
+    """
+    subprocess.run(["xdotool", "search", "--sync", "--onlyvisible", "--class", "chrom(e|ium)"],
+                   check=True, timeout=60, stdout=subprocess.DEVNULL)
+    with subprocess.Popen(["xfwm4", "--compositor=on", "--vblank=off"]) as wm:
+        try:
+            yield
+        finally:
+            wm.terminate()
+
+
 def capture(session, command):
     root = Path(os.environ["DESKTOP_CAPTURE"])
     frames = []
     last = None
-    with subprocess.Popen(command) as child:
+    with subprocess.Popen(command) as child, window_manager():
         while child.poll() is None:
             start = time.monotonic()
             if (root / "ready").exists():
@@ -82,8 +99,4 @@ def capture(session, command):
 
 
 if __name__ == "__main__":
-    with subprocess.Popen(["xfwm4", "--compositor=off"]) as wm:
-        try:
-            capture(Path(sys.argv[1]), sys.argv[2:])
-        finally:
-            wm.terminate()
+    capture(Path(sys.argv[1]), sys.argv[2:])

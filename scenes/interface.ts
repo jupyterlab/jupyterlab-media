@@ -182,7 +182,8 @@ export default [
       const tab = codeTab(page);
       const position = { x: 0.62, y: 0.72 };
       cast.marker('Right-click the tab for JupyterLab’s menu.');
-      await cast.zoomTo({ x: 810, y: 212 }, { ...camera, scale: 1.52, follow: 'off' });
+      // Leave room below the browser menu for its shadow.
+      await cast.zoomTo({ x: 810, y: 212 }, { ...camera, scale: 1.4, follow: 'off' });
       await cast.rightClick(tab, { position, duration: 620 });
       const hint = item(page, 'Shift+Right Click for Browser Menu');
       await hint.waitFor();
@@ -192,7 +193,6 @@ export default [
       await page.keyboard.press('Escape');
       await hint.waitFor({ state: 'hidden' });
       cast.marker('Hold Shift and right-click the same tab.');
-      await cast.caption('Hold **Shift** and right-click', { duration: 2110 });
       await cast.wait(1020);
       const [native] = await Promise.all([
         page.evaluate(() => new Promise<boolean>(resolve => {

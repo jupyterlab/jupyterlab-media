@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.433
+Click the empty space to the right of the path.
+
+00:00:02.433 --> 00:00:03.800
+Type data/ to list the folders inside data.
+
+00:00:03.800 --> 00:00:05.367
+Choose 2025 in the list to open that folder.
+
+00:00:05.367 --> 00:00:08.033
+The file browser shows data/2025 in one step.

@@ -96,11 +96,11 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Run sum(baskets) with Shift+Enter.');
-      await zoom(cast, 667, 398, 1.2);
+      // Keep one shot for all steps, so the earlier cells stay in view above the prompt.
+      await zoom(cast, 769, 439, 1.28);
       await calculate(cast, 'sum(baskets)', '60');
 
       cast.marker('Press the up arrow twice to recall earlier commands.');
-      await zoom(cast, 635, 564, 1.82);
       await cast.press('ArrowUp');
       await prompt(page).filter({ hasText: 'sum(baskets)' }).waitFor();
       await cast.wait(900);

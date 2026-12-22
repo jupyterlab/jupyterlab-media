@@ -74,7 +74,7 @@ export default [
     }
   },
   {
-    name: 'notebook-architecture', title: 'Notebook panels, cells and outputs',
+    name: 'notebook-panel', title: 'Notebook panels, cells and outputs',
     async setup(page) {
       await row(page, 'Cells.ipynb').dblclick();
       await kernel(page);
@@ -88,12 +88,10 @@ export default [
       const toolbar = page.locator('.jp-NotebookPanel-toolbar');
       const raw = page.locator('.jp-Notebook .jp-RawCell');
       cast.marker('A NotebookPanel contains a toolbar and a notebook widget.');
-      await cast.caption('A NotebookPanel holds a toolbar and a notebook.', { duration: 2900 });
       await cast.hover(toolbar, { duration: 600, position: { x: 0.27, y: 0.5 } });
       await cast.spotlight(toolbar, { duration: 1450, padding: 3, wait: true });
       await cast.wait(620);
       cast.marker('Each cell widget displays a cell from the notebook model.');
-      await cast.caption('Each cell widget displays a cell from the model.', { duration: 3100 });
       await cast.zoomTo({ x: 480, y: 255 }, focus);
       await cast.click(raw.locator('.cm-content'), { duration: 730 });
       await cast.wait(560);
@@ -105,7 +103,6 @@ export default [
       await output.waitFor();
       assert.equal((await inspectPanel(page)).outputs, 1);
       await cast.zoomOut({ ...camera, wait: true });
-      await cast.caption('The code cell now has one output in its model.', { duration: 2550 });
       await cast.spotlight(output, { duration: 1450, padding: 6, wait: true });
       await cast.wait(900);
       cast.marker('Insert a cell, then undo the change to the cell list.');
@@ -120,7 +117,6 @@ export default [
       assert.deepEqual(await inspectPanel(page), {
         types: ['markdown', 'code', 'raw'], outputs: 1, sameModels: true
       });
-      await cast.caption('Undo restores the original three cells.', { duration: 2100 });
       await cast.wait(1700);
     }
   }

@@ -128,6 +128,36 @@ export default [
     }
   },
   {
+    name: 'edit-path', title: 'Edit the path to open a folder',
+    async run(cast) {
+      cast.marker('Click the empty space to the right of the path.');
+      const { page } = cast;
+      const crumbs = page.locator('.jp-BreadCrumbs');
+      const input = crumbs.locator('input');
+      const space = { x: 0.6, y: 0.5 };
+      await cast.zoomTo({ x: 235, y: 132 }, { ...focus, scale: 1.65 });
+      await cast.hover(crumbs, { position: space, duration: 760, hold: 420 });
+      await cast.click(crumbs, { position: space });
+      await input.waitFor();
+      assert.equal(await input.inputValue(), '');
+      cast.marker('Type data/ to list the folders inside data.');
+      await cast.type('data/', { delay: 95 });
+      const year = crumbs.locator('.jp-PathNavigator-suggestions li');
+      await year.waitFor();
+      assert.equal(await year.innerText(), '2025');
+      await cast.wait(700);
+      cast.marker('Choose 2025 in the list to open that folder.');
+      await cast.hover(year, { position: { x: 0.3, y: 0.5 }, duration: 560, hold: 420 });
+      await cast.click(year, { position: { x: 0.3, y: 0.5 } });
+      await row(page, 'april.csv').waitFor();
+      await input.waitFor({ state: 'hidden' });
+      assert.equal(await crumbs.locator('.jp-BreadCrumbs-item').last().innerText(), '2025');
+      cast.marker('The file browser shows data/2025 in one step.');
+      await cast.wait(1100);
+      await cast.zoomOut(finish);
+    }
+  },
+  {
     name: 'create-notebook', title: 'Create a notebook from the Launcher',
     setup: showReadme,
     async run(cast) {

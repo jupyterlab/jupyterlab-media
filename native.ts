@@ -7,6 +7,10 @@ import type { Locator, Page } from 'playwright';
 
 const root = process.env.DESKTOP_CAPTURE;
 
+/**
+ * Find X11 windows and send them keyboard and mouse input with the xdotool command (Linux only).
+ * Playwright controls only the page, not the browser window or the native file picker.
+ */
 export function xdotool(...args: string[]) {
   assert(root, 'Start desktop recordings with record.py');
   return execFileSync('xdotool', args, { encoding: 'utf8', timeout: 5000 }).trim();

@@ -2,26 +2,34 @@
 
 ## Setup
 
-Use Linux with Python 3.12, Node.js 24 and FFmpeg with libx264 and ffprobe.
-Install Inter (`sudo apt install fonts-inter` on Ubuntu) for Autokast's keycaps.
-Run these commands from the repository root.
+Use Linux with Python 3.12 and Node.js 24. Run these commands from the
+repository root. The package names are for Ubuntu 24.04.
 
 ```sh
-python3.12 -m venv ../cast-env
-. ../cast-env/bin/activate
+sudo apt install ffmpeg fonts-dejavu-core fonts-inter fonts-noto-core python3.12-venv \
+  xvfb xauth xdotool xfwm4 dbus-daemon
+python3.12 -m venv .venv
+. .venv/bin/activate
 python -m pip install -r requirements.lock
 npm ci
 npx playwright install --with-deps chromium
-export PDF_CHROMIUM="$(node -p "require('playwright').chromium.executablePath()")"
 npm run check
 ```
 
-Scenes marked `desktop: true` use `xvfb`, `xauth`, `xdotool`, `xfwm4` and
-`dbus-daemon`. Their native menus and file picker appear outside the page
-that Playwright records. [The desktop recorder](native.py) captures a
-temporary Linux display at 2× and keeps Autokast's timing, cursor and zoom.
-Use this only for interactions that need browser windows. Start the scene
-with a marker so the desktop frames line up with the recording.
+The clips use Noto Sans for the interface, DejaVu Sans Mono for code and Inter
+for Autokast's keycaps.
+
+`requirements.lock` holds the exact versions of JupyterLab and the other Python
+packages, because some of them appear in the clips. `package-lock.json` holds
+the exact versions of Autokast and Playwright. To refresh these two tools, run
+`npm install -D autokast@latest playwright@latest` and install Chromium again.
+
+Scenes marked `desktop: true` need the second line of packages. Their native
+menus and file picker appear outside the page that Playwright records.
+[The desktop recorder](native.py) captures a temporary Linux display at 2× and
+keeps Autokast's timing, cursor and zoom. Use this only for interactions that
+need browser windows. Start the scene with a marker so the desktop frames line
+up with the recording.
 
 ## Update a demo
 
@@ -31,10 +39,11 @@ python record.py --draft open-file
 python record.py open-file
 ```
 
-A draft saves only the Autokast session. A full run writes an MP4, a PNG poster
-and English WebVTT captions. Play the result and review the Git diff before
-committing. To try a change without touching tracked files, add
-`--output .build/try` with an empty destination.
+A draft saves only the Autokast session. To watch it, run
+`npx autokast render .draft/open-file --preview -o .build/draft.mp4`.
+A full run writes an MP4, a PNG poster and English WebVTT captions. Play the
+result and review the Git diff before committing. To try a change without
+touching tracked files, add `--output .build/try` with an empty destination.
 
 Each [scene](scenes) runs in its own local JupyterLab server with a disposable
 copy of its [fixtures](fixtures). Only run trusted scenes. Some execute code or
@@ -48,8 +57,8 @@ They become the captions. Do not call `cast.caption(...)`, which draws text
 into the movie. Shared cursor, zoom and keyboard settings live in
 [common.ts](common.ts). Use `cast.press()` for a key the viewer needs to
 repeat, and `page.keyboard.press()` for incidental input. Use `follow` for
-a moving pointer and a fixed zoom when the viewer needs to read a result
-or watch two panes at once.
+a moving pointer and `still` for a fixed zoom when the viewer needs to read
+a result or watch two panes at once.
 
 ## Record a release
 
@@ -62,6 +71,7 @@ The workflow runs only on request and cannot push changes.
 Local runs use the installed JupyterLab version. To target a new release,
 change the `jupyterlab==` pin in `requirements.lock`, reinstall and run
 `python -m pip check`. Pass multiple names to `python record.py` or use `--all`.
+Each `versions/*.json` keeps the exact JupyterLab version of the last run.
 
 The documentation follows major.minor versions. Recording `open-file` with
 JupyterLab 4.8.0 creates `media/4.8/open-file/` and generates `versions/4.8.json`.

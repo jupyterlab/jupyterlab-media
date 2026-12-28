@@ -68,10 +68,10 @@ export async function chooseOption(cast: Cast, target: Locator, value: string) {
     Array.from(select.options).findIndex(o => o.value === value) - select.selectedIndex, value);
   assert(steps > 0 && steps <= 5, 'Expected a short list with the desired option below the current one');
   await cast.click(target, { duration: 740 });
-  const isOpen = () => target.evaluate(node => node.matches(':open'));
-  if (!await isOpen()) await cast.page.keyboard.press('Space');
+  // Autokast stops the click from opening the menu.
+  await cast.page.keyboard.press('Space');
   await cast.wait(600);
-  assert(await isOpen(), 'Chromium did not open the menu');
+  assert(await target.evaluate(node => node.matches(':open')), 'Chromium did not open the menu');
   for (let i = 0; i < steps; i++) {
     await cast.page.keyboard.press('ArrowDown');
     await cast.wait(350);

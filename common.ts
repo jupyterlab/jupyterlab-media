@@ -15,6 +15,12 @@ export interface Scene {
 export const camera = { duration: 580, easing: 'smooth' } as const;
 // Start moving the pointer as the zoom begins. Keep separate fixed shots for results.
 export const follow = { ...camera, scale: 1.65, follow: 'cursor', wait: false } as const;
+export const still = { ...camera, follow: 'off' } as const;
+export const zoomOut = (cast: Cast) => cast.zoomOut({ ...camera, wait: true });
+
+export const dock = (page: Page) => page.locator('#jp-main-dock-panel');
+export const row = (page: Page, name: string) =>
+  page.locator('.jp-DirListing').getByText(name, { exact: true });
 
 // These keys only position the caret. Reserve cast.press() for visible instructions.
 export async function newLine(cast: Cast) {
@@ -30,13 +36,12 @@ export function screencast(scene: Scene) {
   // Native controls and the built-in PDF viewer require full Chromium.
   const desktop = scene.desktop;
   const full = desktop || scene.name === 'view-pdf';
-  const browserPath = full ? process.env.PDF_CHROMIUM || '/usr/bin/chromium' : undefined;
   return defineScreencast({
     name: scene.name,
     url: process.env.LAB_URL,
     viewport, deviceScaleFactor: 2, colorScheme: 'light',
     browser: {
-      executablePath: browserPath, headless: !desktop,
+      channel: full ? 'chromium' : undefined, headless: !desktop,
       args: desktop ? ['--force-device-scale-factor=2', '--gtk-version=3', '--ozone-platform=x11'] : undefined,
       contextOptions: { locale: 'en-US', timezoneId: 'UTC' }
     },

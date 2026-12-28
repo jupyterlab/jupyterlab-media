@@ -1,12 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import type { Page } from 'playwright';
-import { type Scene, camera, follow } from '../common.ts';
+import { type Scene, camera, dock, follow, row, still, zoomOut } from '../common.ts';
 import { selectNextFile, xdotool } from '../native.ts';
 
-const row = (page: Page, name: string) =>
-  page.locator('.jp-DirListing').getByText(name, { exact: true });
-const dock = (page: Page) => page.locator('#jp-main-dock-panel');
 const active = (page: Page, name: string) =>
   dock(page).getByRole('tab', { selected: true }).filter({ hasText: name });
 const openWith = (page: Page) =>
@@ -16,9 +13,7 @@ const markdown = (page: Page) =>
 const heading = (page: Page) =>
   page.locator('.jp-MarkdownViewer').getByRole('heading', { name: 'Coastal temperatures' });
 const editor = (page: Page) => page.locator('.jp-FileEditor:visible .cm-content');
-const focus = { ...camera, scale: 1.8, follow: 'off' } as const;
 const reveal = { padding: 5, radius: 5, duration: 1100, wait: true };
-const finish = { ...camera, wait: true };
 const plus = (page: Page) =>
   page.locator('.jp-FileBrowser').getByRole('button', { name: /^New Launcher/ });
 const pythonNotebook = (page: Page) =>
@@ -46,11 +41,11 @@ export default [
       await editor(page).getByText('from csv import DictReader').waitFor();
       const tab = active(page, 'summary.py');
       await tab.waitFor();
-      await cast.zoomTo({ x: 420, y: 150 }, { ...focus, scale: 1.55, wait: true });
+      await cast.zoomTo({ x: 420, y: 150 }, { ...still, scale: 1.55, wait: true });
       cast.marker('The Python source opens in its own editor tab.');
       await cast.spotlight(tab, reveal);
       await cast.wait(400);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -62,7 +57,7 @@ export default [
       const script = row(page, 'summary.py');
       await cast.zoomTo(script, follow);
       await cast.hover(script, { duration: 650, hold: 440 });
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
       cast.marker('Drag the file into the center of the work area.');
       await cast.drag(script, dock(page), {
         duration: 180, dragDuration: 1550, toPosition: { x: 0.53, y: 0.44 }
@@ -72,9 +67,9 @@ export default [
       await editor(page).getByText('from csv import DictReader').waitFor();
       assert.equal(await dock(page).getByRole('tab').filter({ hasText: 'README.md' }).count(), 1);
       cast.marker('The editor opens in a new tab beside README.md.');
-      await cast.zoomTo(tab, { ...focus, scale: 1.5, wait: true });
+      await cast.zoomTo(tab, { ...still, scale: 1.5, wait: true });
       await cast.spotlight(tab, reveal);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -96,9 +91,9 @@ export default [
       await heading(page).waitFor();
       assert.equal(await page.locator('.jp-MarkdownViewer table tbody tr').count(), 3);
       cast.marker('The preview renders the headings, table and list.');
-      await cast.zoomTo(heading(page), { ...focus, scale: 1.36, wait: true });
+      await cast.zoomTo(heading(page), { ...still, scale: 1.36, wait: true });
       await cast.wait(1050);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -124,7 +119,7 @@ export default [
       await row(page, 'locations.csv').waitFor();
       assert.equal(await april.count(), 0);
       await cast.wait(670);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -135,7 +130,7 @@ export default [
       const crumbs = page.locator('.jp-BreadCrumbs');
       const input = crumbs.locator('input');
       const space = { x: 0.6, y: 0.5 };
-      await cast.zoomTo({ x: 235, y: 132 }, { ...focus, scale: 1.65 });
+      await cast.zoomTo({ x: 235, y: 132 }, { ...still, scale: 1.65 });
       await cast.hover(crumbs, { position: space, duration: 760, hold: 420 });
       await cast.click(crumbs, { position: space });
       await input.waitFor();
@@ -154,7 +149,7 @@ export default [
       assert.equal(await crumbs.locator('.jp-BreadCrumbs-item').last().innerText(), '2025');
       cast.marker('The file browser shows data/2025 in one step.');
       await cast.wait(1100);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -177,7 +172,7 @@ export default [
       await row(page, untitled).waitFor();
       cast.marker('The new notebook opens with an empty code cell.');
       await cast.wait(400);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
       await cast.spotlight(active(page, untitled), reveal);
     }
   },
@@ -193,7 +188,7 @@ export default [
       const crumb = page.locator('.jp-BreadCrumbs-item').filter({ hasText: /^data$/ });
       await cast.spotlight(crumb, reveal);
       cast.marker('Choose Text File in the Launcher.');
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
       const text = page.locator('.jp-LauncherCard').filter({ hasText: /^Text File$/ });
       await cast.hover(text, { duration: 780, hold: 400 });
       await cast.click(text);
@@ -204,9 +199,9 @@ export default [
       await tab.waitFor();
       assert.match(await tab.getAttribute('title') ?? '', /data\/untitled\.txt/);
       cast.marker('The new text file appears inside data.');
-      await cast.zoomTo({ x: 360, y: 400 }, { ...focus, scale: 1.36, wait: true });
+      await cast.zoomTo({ x: 360, y: 400 }, { ...still, scale: 1.36, wait: true });
       await cast.spotlight(created, reveal);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -242,9 +237,9 @@ export default [
       assert.equal(await notebook.count(), 0);
       cast.marker('The file browser and the notebook tab both update.');
       // The old filename sat lower in the sorted list. Reframe both new labels.
-      await cast.zoomTo(renamedTab, { ...focus, scale: 1.5, wait: true });
+      await cast.zoomTo(renamedTab, { ...still, scale: 1.5, wait: true });
       await cast.spotlight(renamedTab, reveal);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   },
   {
@@ -259,11 +254,11 @@ export default [
       assert.equal(await row(page, name).count(), 0);
       await cast.zoomTo(upload, follow);
       await cast.hover(upload, { duration: 760, hold: 650 });
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
       await cast.click(upload, { afterClick: 0 });
       xdotool('search', '--sync', '--onlyvisible', '--name', '^Open Files?$');
       cast.marker('Press the down arrow to select may.csv.');
-      await cast.zoomTo({ x: 640, y: 360 }, { ...focus, scale: 1.12, wait: false });
+      await cast.zoomTo({ x: 640, y: 360 }, { ...still, scale: 1.12, wait: false });
       await cast.wait(920);
       selectNextFile();
       await cast.wait(1250);
@@ -278,9 +273,9 @@ export default [
       await active(page, name).waitFor();
       await dock(page).locator('canvas:visible').first().waitFor();
       cast.marker('The file appears in the current folder and opens in a new tab.');
-      await cast.zoomTo(file, { ...focus, scale: 1.35, wait: true });
+      await cast.zoomTo(file, { ...still, scale: 1.35, wait: true });
       await cast.spotlight(file, reveal);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
       await cast.wait(550);
     }
   },
@@ -303,9 +298,9 @@ export default [
       assert(local);
       assert.deepEqual(await readFile(local), await readFile(new URL('../fixtures/files/stations.csv', import.meta.url)));
       cast.marker('The original file stays in JupyterLab.');
-      await cast.zoomTo(file, { ...focus, scale: 1.48, wait: true });
+      await cast.zoomTo(file, { ...still, scale: 1.48, wait: true });
       await cast.spotlight(file, reveal);
-      await cast.zoomOut(finish);
+      await zoomOut(cast);
     }
   }
 ] satisfies Scene[];

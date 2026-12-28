@@ -1,13 +1,12 @@
 import { strict as assert } from 'node:assert';
-import { type Scene, camera } from '../common.ts';
-
+import { type Scene, row, still, zoomOut } from '../common.ts';
 
 export default [{
   name: 'tooltip',
   title: 'Inline help with Shift+Tab',
   start: { x: 625, y: 460 },
   async setup(page) {
-    await page.locator('.jp-DirListing-itemText').filter({hasText:'Cycling.ipynb'}).dblclick();
+    await row(page, 'Cycling.ipynb').dblclick();
     await page.locator('.jp-Notebook-ExecutionIndicator[data-status="idle"]').waitFor({state:'attached'});
     await page.locator('[role=tab][data-id=filebrowser]').click();
     await page.getByText(/ipykernel\) \| Idle/).first().waitFor();
@@ -31,7 +30,7 @@ export default [{
     const tip = page.locator('.jp-Tooltip');
     cast.marker("Click inside plt.scatter in the plotting cell.");
     await cast.wait(400);
-    await cast.zoomTo({ x: 519, y: 480 }, { ...camera, scale: 1.48, follow: 'off', wait: false });
+    await cast.zoomTo({ x: 519, y: 480 }, { ...still, scale: 1.48, wait: false });
     await cast.click(cell.getByText('scatter', { exact: true }), { duration: 680 });
     // Park the enlarged text cursor clear of the function and the signature.
     const box = await cell.boundingBox();
@@ -89,7 +88,7 @@ export default [{
     await plot.evaluate((el: HTMLImageElement) => el.decode());
     assert.notEqual(await plot.getAttribute('src'), before, 'The chart should have changed');
     await cast.wait(740);
-    await cast.zoomOut({ ...camera, wait: true });
+    await zoomOut(cast);
     await cast.wait(400);
   }
 }] satisfies Scene[];

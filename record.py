@@ -14,7 +14,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import URLError
 from urllib.request import urlopen
 
 from packaging.version import Version
@@ -85,10 +84,9 @@ def laboratory(group):
             port = sock.getsockname()[1]
         token = secrets.token_hex(24)
         keep = ("PATH", "LANG", "LC_ALL", "FONTCONFIG_PATH", "LD_LIBRARY_PATH")
-        env = dict({key: os.environ[key] for key in keep if key in os.environ}, HOME=str(tmp), JUPYTER_CONFIG_DIR=str(tmp/"config"),
-                   JUPYTER_RUNTIME_DIR=str(tmp/"runtime"), JUPYTER_DATA_DIR=str(tmp/"data"),
-                   JUPYTERLAB_SETTINGS_DIR=str(settings), JUPYTERLAB_WORKSPACES_DIR=str(tmp/"ws"),
-                   IPYTHONDIR=str(tmp/".ipython"), JUPYTER_TOKEN=token, TZ="UTC", SHELL="/bin/bash", PS1="$ ",
+        # Jupyter and IPython keep their files below HOME.
+        env = dict({key: os.environ[key] for key in keep if key in os.environ}, HOME=str(tmp),
+                   JUPYTERLAB_SETTINGS_DIR=str(settings), JUPYTER_TOKEN=token, TZ="UTC", SHELL="/bin/bash",
                    OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
         if group == "tooltip":
             # Keep Matplotlib's first-run font-cache message from changing cell heights.
@@ -109,7 +107,7 @@ def laboratory(group):
                     with urlopen(f"{base}/api/status?token={token}", timeout=1) as response:
                         if response.status == 200:
                             break
-                except URLError:
+                except OSError:
                     time.sleep(0.25)
             else:
                 raise TimeoutError("JupyterLab did not become ready")
@@ -132,7 +130,7 @@ def record(scene, destination):
         cmd = CLI + ["record", "entry.ts", "--session", str(session), "--no-render"]
         if draft and not scene.get("desktop"):
             cmd += ["--set", "capture.mode=realtime", "--set", "deviceScaleFactor=1"]
-        env = dict(os.environ, LAB_URL=url, SCENE_NAME=name, SCENE_GROUP=group)
+        env = dict(os.environ, LAB_URL=url, SCENE_NAME=name)
         if scene.get("desktop"):
             from native import record_desktop
 
@@ -171,8 +169,10 @@ def main():
         parser.error("Use an empty output directory for a separate review build.")
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        # A pool starts the next clip before it reports a failed one.
+        run = pool.map if args.jobs > 1 else map
         if args.draft:
-            list(pool.map(lambda name: record(available[name], None), names))
+            list(run(lambda name: record(available[name], None), names))
             return
         try:
             data = manifest(version("jupyterlab"), available, names)
@@ -183,7 +183,7 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=args.output) as tmp:
             stage = Path(tmp)
-            list(pool.map(lambda name: record(available[name], stage / name), names))
+            list(run(lambda name: record(available[name], stage / name), names))
             for name in names:
                 dest = args.output / data["clips"][name]["path"]
                 dest.mkdir(parents=True, exist_ok=True)

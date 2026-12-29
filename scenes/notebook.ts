@@ -1,7 +1,7 @@
 /** The Notebooks page, using four small notebooks and a local chart helper. */
 import { strict as assert } from 'node:assert';
 import type { Locator, Page } from 'playwright';
-import { type Scene, camera, follow } from '../common.ts';
+import { type Scene, dock, follow, row, still, zoomOut } from '../common.ts';
 
 const notebooks = (page: Page) => page.locator('.jp-Notebook:visible');
 const code = (page: Page) => notebooks(page).locator('.jp-CodeCell');
@@ -12,7 +12,7 @@ const menuItem = (page: Page, name: string) =>
 const hideFiles = (page: Page) => page.locator('[role=tab][data-id=filebrowser]').click();
 
 async function open(page: Page, name: string, runCount = 1) {
-  await page.locator('.jp-DirListing-itemText').filter({ hasText: name + '.ipynb' }).dblclick();
+  await row(page, name + '.ipynb').dblclick();
   await page.locator('.jp-Notebook-ExecutionIndicator[data-status="idle"]:visible').waitFor();
   await page.getByText(/ipykernel\) \| Idle/).first().waitFor();
   for (let i = 0; i < runCount; i++) {
@@ -61,7 +61,7 @@ export default [
       const mean = suggestions.locator('[data-value="mean"]');
 
       cast.marker('Type part of a name in a code cell.');
-      await cast.zoomTo({ x: 582, y: 320 }, { ...camera, scale: 1.68, follow: 'off', wait: false });
+      await cast.zoomTo({ x: 582, y: 320 }, { ...still, scale: 1.68, wait: false });
       await cast.click(editor(cell), { position: { x: 0.1, y: 0.5 }, duration: 540 });
       await cast.moveTo({ x: 733, y: 364 }, { duration: 330 });
       await cast.type('stats.m');
@@ -85,7 +85,7 @@ export default [
       await cast.press('Control+Enter');
       await cell.locator('.jp-OutputArea-output').getByText('30', { exact: true }).waitFor();
       await cast.wait(1050);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -98,7 +98,7 @@ export default [
       const chart = cell.locator('.jp-OutputArea-output img');
       const initial = await chartSource(chart);
       cast.marker('Click the upper blue bar to hide the code.');
-      await cast.zoomTo({ x: 320, y: 310 }, { ...camera, scale: 1.62, follow: 'off' });
+      await cast.zoomTo({ x: 320, y: 310 }, { ...still, scale: 1.62 });
       await cast.spotlight(inputBar, { duration: 750, padding: 6, radius: 5, wait: true });
       await cast.click(inputBar, { duration: 750 });
       await editor(cell).waitFor({ state: 'hidden' });
@@ -114,13 +114,11 @@ export default [
       await cast.click(cell.locator('.jp-InputPlaceholder .jp-Placeholder-content'),
         { duration: 560, position: { x: 0.2, y: 0.5 } });
       await editor(cell).waitFor();
-      if (!(await chart.isVisible())) {
-        await cast.wait(650);
-        await cast.click(outputBar, { duration: 610 });
-      }
+      await cast.wait(650);
+      await cast.click(outputBar, { duration: 610 });
       assert.equal(await chartSource(chart), initial);
       await cast.wait(890);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -146,7 +144,7 @@ export default [
       await cast.wait(620);
       await cast.click(scrolling, { duration: 100 });
       await page.locator('.jp-Notebook .jp-mod-outputsScrolled').waitFor();
-      await cast.zoomTo({ x: 660, y: 403 }, { ...camera, scale: 1.25, follow: 'off' });
+      await cast.zoomTo({ x: 660, y: 403 }, { ...still, scale: 1.25 });
       const box = await area.boundingBox();
       assert(box);
       const distance = await area.evaluate(el => el.scrollHeight - el.clientHeight);
@@ -165,7 +163,7 @@ export default [
       await cast.press('Control+Enter');
       await last.locator('.jp-OutputArea-output').filter({ hasText: 'Collected 248 crates' }).waitFor();
       await cast.wait(670);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -188,11 +186,11 @@ export default [
       cast.marker('Choose New Console for Notebook.');
       await cast.click(command, { duration: 140 });
       await console.locator('.cm-content').last().waitFor();
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(860);
 
       cast.marker('Use the notebook variable in the console.');
-      await cast.zoomTo({ x: 360, y: 525 }, { ...camera, scale: 1.44, follow: 'off' });
+      await cast.zoomTo({ x: 360, y: 525 }, { ...still, scale: 1.44 });
       await cast.click(console.locator('.cm-content').last(),
         { duration: 640, position: { x: 0.11, y: 0.5 } });
       await cast.moveTo({ x: 460, y: 585 }, { duration: 350 });
@@ -205,7 +203,7 @@ export default [
       await result.waitFor();
       assert.deepEqual(await code(page).locator('.cm-content').allTextContents(), original);
       await cast.wait(950);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -227,7 +225,7 @@ export default [
       cast.marker('Create a new output view.');
       await cast.click(command, { duration: 140 });
       assert.equal(await chartSource(linked), original);
-      await cast.zoomTo({ x: 350, y: 362 }, { ...camera, scale: 1.39, follow: 'off' });
+      await cast.zoomTo({ x: 350, y: 362 }, { ...still, scale: 1.39 });
       await cast.wait(790);
 
       cast.marker('Change the data and run both cells again.');
@@ -247,7 +245,7 @@ export default [
       assert.notEqual(updated, original);
       assert.equal(await chartSource(linked), updated);
       await cast.wait(1000);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -257,7 +255,7 @@ export default [
       await chartSource(code(page).nth(1).locator('.jp-OutputArea-output img'));
       await open(page, 'Forecast');
       await hideFiles(page);
-      const target = page.locator('#jp-main-dock-panel');
+      const target = dock(page);
       const box = await target.boundingBox();
       assert(box);
       await page.getByRole('tab', { name: 'Forecast.ipynb' }).dragTo(target, {
@@ -277,10 +275,10 @@ export default [
       const original = await chartSource(from.locator(image));
 
       cast.marker('Select the chart cell in the first notebook.');
-      await cast.zoomTo({ x: 362, y: 306 }, { ...camera, scale: 1.48, follow: 'off' });
+      await cast.zoomTo({ x: 362, y: 306 }, { ...still, scale: 1.48 });
       await cast.click(prompt(from), { duration: 720 });
       await cast.spotlight(prompt(from), { duration: 820, padding: 6, radius: 5, wait: true });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
 
       cast.marker('Drag the cell by its prompt into the other notebook.');
       await cast.drag(prompt(from), destination.last(), {
@@ -293,11 +291,9 @@ export default [
       await cast.wait(630);
 
       cast.marker('Run the copy with the new data.');
-      await cast.zoomTo({ x: 919, y: 302 }, { ...camera, scale: 1.45, follow: 'off' });
+      await cast.zoomTo({ x: 919, y: 302 }, { ...still, scale: 1.45 });
       await cast.click(prompt(to), { duration: 510 });
       await cast.press('Control+Enter');
-      await prompt(to).filter({ hasText: '[2]' }).waitFor();
-      await to.locator(image).waitFor();
       await page.waitForFunction(src => [...document.querySelectorAll('.jp-Notebook .jp-OutputArea-output img')]
         .some(img => img.getAttribute('src') !== src), original);
       assert.notEqual(await chartSource(to.locator(image)), original);
@@ -305,7 +301,7 @@ export default [
       await cast.wait(950);
 
       cast.marker('The original cell and its chart stay in place.');
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(710);
     }
   },
@@ -329,11 +325,11 @@ export default [
       await cast.click(command, { duration: 160 });
       await title.nth(1).waitFor();
       assert.equal(await chartSource(right.nth(1).locator(image)), original);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(700);
 
       cast.marker('Edit a number on the left. Both views change.');
-      await cast.zoomTo({ x: 622, y: 290 }, { ...camera, scale: 1.18, follow: 'off' });
+      await cast.zoomTo({ x: 622, y: 290 }, { ...still, scale: 1.18 });
       await cast.dblclick(editor(left.first()).getByText('24', { exact: true }), { duration: 770 });
       await cast.moveTo({ x: 403, y: 210 }, { duration: 300 });
       await cast.type('48');
@@ -351,7 +347,7 @@ export default [
       assert.notEqual(updated, original);
       assert.equal(await chartSource(right.nth(1).locator(image)), updated);
       await cast.wait(980);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   }
 ] satisfies Scene[];

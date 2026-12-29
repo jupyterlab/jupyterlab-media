@@ -1,14 +1,11 @@
 import { strict as assert } from 'node:assert';
 import type { Cast } from 'autokast';
 import type { Page } from 'playwright';
-import { type Scene, camera, follow, newLine } from '../common.ts';
+import { type Scene, dock, follow, newLine, row, still, zoomOut } from '../common.ts';
 
-const row = (page: Page, name: string) =>
-  page.locator('.jp-DirListing').getByText(name, { exact: true });
 const text = (page: Page) => page.locator('.jp-FileEditor:visible .cm-content');
 const tab = (page: Page, name: string) =>
-  page.locator('#jp-main-dock-panel').getByRole('tab', { selected: true }).filter({ hasText: name });
-const focus = { ...camera, scale: 1.8, follow: 'off' } as const;
+  dock(page).getByRole('tab', { selected: true }).filter({ hasText: name });
 
 async function openNotes(page: Page) {
   await row(page, 'notes.txt').dblclick();
@@ -40,17 +37,17 @@ export default [
       const line = text(page).locator('.cm-line').filter({ hasText: 'River Walk' });
       await line.waitFor();
       cast.marker('Click a line to start editing.');
-      await cast.zoomTo({ x: 492, y: 156 }, { ...focus, scale: 2 });
+      await cast.zoomTo({ x: 492, y: 156 }, { ...still, scale: 2 });
       await cast.click(line, { position: { x: 0.21, y: 0.5 }, duration: 610 });
       await newLine(cast);
       cast.marker('Add another observation and save with Ctrl+S.');
       await cast.type('Park Road     11 trees');
       await cast.wait(480);
       await cast.press('Control+s');
-      await page.locator('#jp-main-dock-panel .jp-mod-dirty').waitFor({ state: 'detached' });
+      await dock(page).locator('.jp-mod-dirty').waitFor({ state: 'detached' });
       assert.match(await text(page).innerText(), /Park Road +11 trees/);
       await cast.wait(800);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -113,7 +110,7 @@ export default [
       await row(page, 'spring-survey.txt').waitFor();
       cast.marker('The open tab now shows the new filename.');
       await cast.spotlight(renamed, { duration: 1200, padding: 5, wait: true });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   }
 ] satisfies Scene[];

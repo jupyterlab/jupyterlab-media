@@ -1,10 +1,8 @@
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
-import { type Scene, camera, follow } from '../common.ts';
+import { type Scene, dock, follow, row, still, zoomOut } from '../common.ts';
 
-const row = (page: Page, name: string) => page.locator('.jp-DirListing').getByText(name, { exact: true });
 const code = (page: Page) => page.locator('.jp-Notebook .jp-CodeCell').first();
-const focus = { ...camera, scale: 1.55, follow: 'off' } as const;
 
 async function kernel(page: Page) {
   await page.locator('.jp-Notebook-ExecutionIndicator[data-status="idle"]:visible').waitFor();
@@ -35,23 +33,23 @@ export default [
     name: 'workspace-tour', title: 'Explore a dataset in JupyterLab',
     async run(cast) {
       const { page } = cast;
-      const dock = page.locator('#jp-main-dock-panel');
+      const area = dock(page);
       cast.marker('Open rain.csv in the file browser to inspect the data.');
       await cast.zoomTo(row(page, 'rain.csv'), follow);
       await cast.dblclick(row(page, 'rain.csv'), { duration: 720 });
-      const grid = dock.locator('canvas:visible').first();
+      const grid = area.locator('canvas:visible').first();
       await grid.waitFor();
-      await cast.zoomTo({ x: 455, y: 198 }, { ...focus, scale: 1.75 });
+      await cast.zoomTo({ x: 455, y: 198 }, { ...still, scale: 1.75 });
       await cast.wait(1200);
       cast.marker('Open the notebook that reads this file.');
       await cast.dblclick(row(page, 'Rainfall.ipynb'), { duration: 760 });
       await code(page).waitFor();
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await kernel(page);
       await cast.wait(500);
       cast.marker('Drag the notebook tab to the right edge to compare both views.');
-      const tab = dock.getByRole('tab', { name: /Rainfall.ipynb/, selected: true });
-      await cast.drag(tab, dock, {
+      const tab = area.getByRole('tab', { name: /Rainfall.ipynb/, selected: true });
+      await cast.drag(tab, area, {
         position: { x: 0.32, y: 0.5 }, toPosition: { x: 0.90, y: 0.43 },
         duration: 680, dragDuration: 1440
       });
@@ -61,7 +59,7 @@ export default [
       assert(left && right && left.x < right.x && right.x > 620);
       await cast.wait(760);
       cast.marker('Run the Python cell with Ctrl+Enter.');
-      await cast.zoomTo(code(page), { ...focus, scale: 1.4 });
+      await cast.zoomTo(code(page), { ...still, scale: 1.4 });
       await cast.click(code(page).locator('.cm-content'), { duration: 650 });
       await cast.wait(350);
       await cast.press('Control+Enter');
@@ -69,7 +67,7 @@ export default [
       await output.waitFor();
       cast.marker('February had the most rain, with 62 mm.');
       await cast.spotlight(output, { duration: 1200, padding: 5, wait: true });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(550);
     }
   },
@@ -92,7 +90,7 @@ export default [
       await cast.spotlight(toolbar, { duration: 1450, padding: 3, wait: true });
       await cast.wait(620);
       cast.marker('Each cell widget displays a cell from the notebook model.');
-      await cast.zoomTo({ x: 480, y: 255 }, focus);
+      await cast.zoomTo({ x: 480, y: 255 }, { ...still, scale: 1.55 });
       await cast.click(raw.locator('.cm-content'), { duration: 730 });
       await cast.wait(560);
       await cast.click(code(page).locator('.cm-content'), { duration: 710 });
@@ -102,7 +100,7 @@ export default [
       const output = code(page).getByText('Total: 42', { exact: true });
       await output.waitFor();
       assert.equal((await inspectPanel(page)).outputs, 1);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.spotlight(output, { duration: 1450, padding: 6, wait: true });
       await cast.wait(900);
       cast.marker('Insert a cell, then undo the change to the cell list.');

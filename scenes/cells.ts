@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, row, still, zoomOut } from '../common.ts';
 import type { Locator, Page } from 'playwright';
 
 const code = (page: Page) => page.locator('.jp-Notebook .jp-CodeCell');
@@ -22,7 +22,7 @@ export default [{
   title: 'Rearrange notebook cells',
   start: { x: 556, y: 414 },
   async setup(page) {
-    await page.getByText('Attendance.ipynb', { exact: true }).dblclick();
+    await row(page, 'Attendance.ipynb').dblclick();
     await page.locator('.jp-Notebook-ExecutionIndicator[data-status="idle"]').waitFor();
     await code(page).nth(4).locator('.cm-content').waitFor();
     await page.getByRole('heading', { name: 'Museum visits' }).waitFor();
@@ -42,7 +42,7 @@ export default [{
 
     cast.marker("Select the chart cell by its prompt on the left.");
     await cast.zoomTo({ x: start.x + 312, y: start.y + 115 },
-      { ...camera, scale: 1.57, follow: 'off' });
+      { ...still, scale: 1.57 });
     await cast.click(chartPrompt, { duration: 620 });
     assert(await chart.evaluate(cell => cell.classList.contains('jp-mod-active')));
     await cast.spotlight(chartPrompt, { duration: 1000, padding: 4, radius: 5, wait: true });
@@ -80,6 +80,6 @@ export default [{
     const [barBox, totalBox] = await Promise.all([output.boundingBox(), total.boundingBox()]);
     assert(barBox && totalBox && barBox.y + barBox.height < totalBox.y);
     await cast.wait(1050);
-    await cast.zoomOut({ ...camera, wait: true });
+    await zoomOut(cast);
   }
 }] satisfies Scene[];

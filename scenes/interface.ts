@@ -1,12 +1,9 @@
 /** The JupyterLab interface. Use real tab positions so drag targets follow the layout. */
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
-import { type Scene, camera, follow } from '../common.ts';
+import { type Scene, dock, follow, row, still, zoomOut } from '../common.ts';
 import { chooseOption } from '../native.ts';
 
-const file = (page: Page, name: string) =>
-  page.locator('.jp-DirListing-itemText').filter({ hasText: name });
-const dock = (page: Page) => page.locator('#jp-main-dock-panel');
 const sidebar = (page: Page) => page.locator('[role="tab"][data-id="filebrowser"]');
 const codeTab = (page: Page) => dock(page).getByRole('tab', { name: /weather\.py/ });
 const editor = (page: Page) => page.locator('.jp-FileEditor');
@@ -17,14 +14,14 @@ const item = (page: Page, label: string) =>
   page.locator('.lm-Menu-item').filter({ hasText: label });
 
 async function openNotes(page: Page) {
-  await file(page, 'Forecast.md').click({ button: 'right' });
+  await row(page, 'Forecast.md').click({ button: 'right' });
   await item(page, 'Open With').hover();
   await page.getByRole('menuitem', { name: 'Markdown Preview', exact: true }).click();
   await preview(page).getByRole('heading', { name: 'A week at the coast' }).waitFor();
 }
 
 async function openCode(page: Page) {
-  await file(page, 'weather.py').dblclick();
+  await row(page, 'weather.py').dblclick();
   await editor(page).locator('.cm-line').filter({ hasText: 'temperatures =' }).waitFor();
 }
 
@@ -32,7 +29,7 @@ async function openTabs(page: Page) {
   await openNotes(page);
   await openCode(page);
   await sidebar(page).click();
-  await file(page, 'weather.py').waitFor({ state: 'hidden' });
+  await row(page, 'weather.py').waitFor({ state: 'hidden' });
 }
 
 async function checkSplit(page: Page) {
@@ -63,7 +60,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       const browser = sidebar(page);
-      const listed = file(page, 'weather.py');
+      const listed = row(page, 'weather.py');
       cast.marker('Click the active File Browser tab to hide the sidebar.');
       await cast.zoomTo(browser, follow);
       await cast.click(browser, { duration: 720 });
@@ -77,7 +74,7 @@ export default [
       await cast.rightClick(browser);
       const swap = item(page, 'Switch Sidebar Side');
       await cast.hover(swap, { duration: 460, hold: 650 });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.click(swap);
       await listed.waitFor();
       const position = await listed.boundingBox();
@@ -95,7 +92,7 @@ export default [
       cast.marker('Locate the tab you want to move.');
       await cast.zoomTo(tab, follow);
       await cast.hover(tab, { position: { x: 0.28, y: 0.5 }, duration: 580, hold: 340 });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       cast.marker('Drag the tab to the right edge to split the work area.');
       await cast.drag(tab, dock(page), {
         position: { x: 0.28, y: 0.5 }, toPosition: { x: 0.89, y: 0.45 },
@@ -136,7 +133,7 @@ export default [
       await cast.click(simple);
       await preview(page).waitFor({ state: 'hidden' });
       await editor(page).waitFor();
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(970);
       cast.marker('Choose Simple Interface again to restore your split view.');
       await showAppearance();
@@ -169,7 +166,7 @@ export default [
       await cast.click(select);
       await editor(page).locator('.cm-selectionBackground').first().waitFor();
       await cast.wait(640);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -183,7 +180,7 @@ export default [
       const position = { x: 0.62, y: 0.72 };
       cast.marker('Right-click the tab for JupyterLab’s menu.');
       // Leave room below the browser menu for its shadow.
-      await cast.zoomTo({ x: 810, y: 212 }, { ...camera, scale: 1.4, follow: 'off' });
+      await cast.zoomTo({ x: 810, y: 212 }, { ...still, scale: 1.4 });
       await cast.rightClick(tab, { position, duration: 620 });
       const hint = item(page, 'Shift+Right Click for Browser Menu');
       await hint.waitFor();
@@ -207,7 +204,7 @@ export default [
       assert.equal(await page.locator('.lm-Menu:visible').count(), 0);
       cast.marker('The browser opens its own menu.');
       await cast.wait(2100);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       await cast.wait(500);
     }
   },
@@ -217,7 +214,7 @@ export default [
     async setup(page) {
       await openCode(page);
       await sidebar(page).click();
-      await file(page, 'weather.py').waitFor({ state: 'hidden' });
+      await row(page, 'weather.py').waitFor({ state: 'hidden' });
     },
     async run(cast) {
       const { page } = cast;
@@ -245,7 +242,7 @@ export default [
       const bounds = await save.boundingBox();
       assert(bounds && bounds.y + bounds.height < 450);
       await cast.spotlight({ ...bounds, width: 460 }, { padding: 2, duration: 1300, wait: true });
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   },
   {
@@ -263,7 +260,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Click + in Keyboard Shortcuts.');
-      await cast.zoomTo({ x: 789, y: 205 }, { ...camera, scale: 1.28, follow: 'off' });
+      await cast.zoomTo({ x: 789, y: 205 }, { ...still, scale: 1.28 });
       await cast.click(page.getByRole('button', { name: 'Add shortcut', exact: true }), { duration: 680 });
       const row = page.locator('.jp-Shortcuts-Row-newShortcut');
       const command = 'fileeditor:toggle-current-line-numbers';
@@ -285,18 +282,18 @@ export default [
       await cast.click(row.locator('.jp-Shortcuts-SaveNew'), { duration: 420 });
       await row.waitFor({ state: 'hidden' });
       await page.locator(`.jp-Shortcuts-Row[data-shortcut^="${command}_"]`).waitFor();
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
       cast.marker('Return to the file and press Ctrl+Alt+L to hide its line numbers.');
       await cast.click(codeTab(page), { duration: 710, position: { x: 0.30, y: 0.5 } });
       const numbers = editor(page).locator('.cm-lineNumbers');
       await numbers.waitFor();
-      await cast.zoomTo({ x: 180, y: 145 }, { ...camera, scale: 1.58, follow: 'off' });
+      await cast.zoomTo({ x: 180, y: 145 }, { ...still, scale: 1.58 });
       // Move off the tab so its tooltip doesn't appear over the editor.
       await cast.moveTo({ x: 650, y: 135 }, { duration: 390 });
       await cast.press('Control+Alt+l');
       await numbers.waitFor({ state: 'hidden' });
       await cast.wait(610);
-      await cast.zoomOut({ ...camera, wait: true });
+      await zoomOut(cast);
     }
   }
 ] satisfies Scene[];

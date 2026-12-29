@@ -32,6 +32,9 @@ def record_desktop(command, session, env):
         if env["SCENE_NAME"] == "upload-file":
             prepare_picker(home)
         env.pop("WAYLAND_DISPLAY", None)
+        # Playwright looks for its browsers in the cache folder, which changes below.
+        cache = env.get("XDG_CACHE_HOME") or Path.home() / ".cache"
+        env["PLAYWRIGHT_BROWSERS_PATH"] = env.get("PLAYWRIGHT_BROWSERS_PATH") or f"{cache}/ms-playwright"
         env.update(
             DESKTOP_CAPTURE=temp, HOME=str(home), LC_ALL="C.UTF-8", GSETTINGS_BACKEND="keyfile",
             XDG_CONFIG_HOME=f"{temp}/config", XDG_CACHE_HOME=f"{temp}/cache",
@@ -45,14 +48,15 @@ def record_desktop(command, session, env):
 
 
 @contextmanager
-def window_manager():
+def window_manager(child):
     """
     Run xfwm4 once the browser window is open. Its compositor lets Chromium draw menu shadows.
     If a window manager already runs when Chromium starts, Chromium draws its own frame, and
     the shadow of that frame makes the page smaller than the display.
     """
-    subprocess.run(["xdotool", "search", "--sync", "--onlyvisible", "--class", "chrom(e|ium)"],
-                   check=True, timeout=60, stdout=subprocess.DEVNULL)
+    search = ["xdotool", "search", "--onlyvisible", "--class", "chrom(e|ium)"]
+    while child.poll() is None and subprocess.run(search, stdout=subprocess.DEVNULL).returncode:
+        time.sleep(0.1)
     with subprocess.Popen(["xfwm4", "--compositor=on", "--vblank=off"]) as wm:
         try:
             yield
@@ -64,7 +68,7 @@ def capture(session, command):
     root = Path(os.environ["DESKTOP_CAPTURE"])
     frames = []
     last = None
-    with subprocess.Popen(command) as child, window_manager():
+    with subprocess.Popen(command) as child, window_manager(child):
         while child.poll() is None:
             start = time.monotonic()
             if (root / "ready").exists():
